@@ -343,6 +343,343 @@ border: 1px dashed #cfc9c2;
 margin: 4px 0 18px;
 }
 
+/* Month calendar */
+
+.cal-head {
+display: flex;
+align-items: center;
+justify-content: space-between;
+margin-bottom: 10px;
+}
+
+.cal-month {
+font-size: 15px;
+font-weight: 600;
+}
+
+.cal-nav {
+display: flex;
+gap: 4px;
+}
+
+.cal-nav button {
+width: 34px;
+height: 34px;
+padding: 0;
+background: #f1efec;
+color: #333;
+font-size: 16px;
+border-radius: 10px;
+}
+
+.cal-nav button:disabled {
+opacity: 0.35;
+}
+
+.cal-weekdays,
+.cal-grid {
+display: grid;
+grid-template-columns: repeat(7, 1fr);
+gap: 4px;
+}
+
+.cal-weekdays span {
+text-align: center;
+font-size: 11px;
+font-weight: 600;
+color: #aaa;
+padding-bottom: 4px;
+}
+
+.cal-day {
+aspect-ratio: 1 / 1;
+border-radius: 10px;
+padding: 0;
+background: transparent;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+gap: 3px;
+font-size: 13px;
+font-weight: 500;
+color: #333;
+-webkit-tap-highlight-color: transparent;
+}
+
+.cal-day.empty {
+pointer-events: none;
+}
+
+.cal-day.future {
+color: #c9c4be;
+pointer-events: none;
+}
+
+.cal-day.today {
+background: #f1efec;
+font-weight: 700;
+}
+
+.cal-day.selected {
+outline: 2px solid #252525;
+outline-offset: -2px;
+}
+
+.cal-day.done {
+background: #252525;
+color: white;
+}
+
+.cal-day.done.today {
+background: #252525;
+}
+
+.cal-dots {
+display: flex;
+gap: 2px;
+height: 5px;
+}
+
+.cal-dots span {
+width: 5px;
+height: 5px;
+border-radius: 50%;
+}
+
+.cal-detail {
+margin-top: 12px;
+color: #666;
+font-size: 14px;
+line-height: 1.5;
+min-height: 20px;
+}
+
+.cal-stats {
+display: flex;
+gap: 8px;
+margin-top: 12px;
+}
+
+.cal-stat {
+flex: 1;
+background: #f7f3ee;
+border-radius: 12px;
+padding: 10px 12px;
+}
+
+.cal-stat-num {
+font-size: 20px;
+font-weight: 700;
+letter-spacing: -0.5px;
+}
+
+.cal-stat-label {
+font-size: 12px;
+color: #777;
+}
+
+/* Workout ideas bank */
+
+.ideas-top {
+display: flex;
+align-items: center;
+justify-content: space-between;
+margin-bottom: 12px;
+}
+
+.ideas-top .section-title {
+margin-bottom: 0;
+}
+
+.ideas-add {
+padding: 8px 14px;
+font-size: 13px;
+background: #252525;
+color: white;
+}
+
+.chips {
+display: flex;
+gap: 6px;
+overflow-x: auto;
+-webkit-overflow-scrolling: touch;
+scrollbar-width: none;
+margin: 0 -20px 12px;
+padding: 0 20px 2px;
+}
+
+.chips::-webkit-scrollbar {
+display: none;
+}
+
+.chip {
+flex-shrink: 0;
+padding: 7px 12px;
+font-size: 13px;
+font-weight: 500;
+border-radius: 99px;
+background: #f1efec;
+color: #444;
+display: flex;
+align-items: center;
+gap: 6px;
+}
+
+.chip.active {
+background: #252525;
+color: white;
+}
+
+.chip-dot {
+width: 7px;
+height: 7px;
+border-radius: 50%;
+}
+
+.idea {
+border: 1px solid #ece9e5;
+border-radius: 14px;
+padding: 12px 14px;
+margin-bottom: 8px;
+}
+
+.idea-top {
+display: flex;
+align-items: flex-start;
+gap: 10px;
+}
+
+.idea-main {
+flex: 1;
+min-width: 0;
+}
+
+.idea-name {
+font-size: 15px;
+font-weight: 600;
+line-height: 1.3;
+}
+
+.idea-type {
+display: inline-flex;
+align-items: center;
+gap: 5px;
+font-size: 12px;
+color: #777;
+margin-top: 3px;
+}
+
+.idea-type .chip-dot {
+width: 6px;
+height: 6px;
+}
+
+.idea-actions {
+display: flex;
+gap: 6px;
+flex-shrink: 0;
+}
+
+.idea-actions button,
+.idea-actions a {
+width: 36px;
+height: 36px;
+padding: 0;
+border-radius: 10px;
+background: #f1efec;
+color: #333;
+font-size: 15px;
+display: flex;
+align-items: center;
+justify-content: center;
+text-decoration: none;
+}
+
+.idea-notes {
+color: #555;
+font-size: 14px;
+line-height: 1.55;
+white-space: pre-wrap;
+overflow-wrap: anywhere;
+margin-top: 8px;
+}
+
+.idea.collapsed .idea-notes {
+display: -webkit-box;
+-webkit-line-clamp: 2;
+-webkit-box-orient: vertical;
+overflow: hidden;
+}
+
+.idea-more {
+background: none;
+padding: 4px 0 0;
+font-size: 13px;
+color: #777;
+font-weight: 500;
+}
+
+.ideas-empty {
+color: #888;
+font-size: 14px;
+line-height: 1.5;
+padding: 6px 0 2px;
+}
+
+.field-label {
+font-size: 13px;
+font-weight: 600;
+color: #555;
+margin: 10px 0 5px;
+}
+
+.field {
+width: 100%;
+border: 1px solid #e5e1dc;
+border-radius: 12px;
+padding: 11px 12px;
+font-size: 16px;
+font-family: inherit;
+color: #252525;
+background: white;
+}
+
+.field:focus {
+outline: 2px solid #252525;
+outline-offset: 1px;
+}
+
+textarea.field {
+min-height: 120px;
+resize: vertical;
+line-height: 1.45;
+}
+
+select.field {
+-webkit-appearance: none;
+appearance: none;
+background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23777' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+background-repeat: no-repeat;
+background-position: right 14px center;
+padding-right: 36px;
+}
+
+.field-tip {
+font-size: 12px;
+color: #999;
+line-height: 1.45;
+margin-top: 6px;
+}
+
+.delete-link {
+width: 100%;
+background: transparent;
+color: #c0392b;
+margin-top: 10px;
+font-weight: 500;
+}
+
 .reset-btn {
 width: 100%;
 background: transparent;
@@ -677,6 +1014,54 @@ aria-label="Weekly workout progress"
 <div id="remaining" class="remaining"></div>
 </div>
 
+<!-- Month calendar -->
+
+<div class="card">
+
+<div class="cal-head">
+<div id="calMonth" class="cal-month"></div>
+<div class="cal-nav">
+<button onclick="moveMonth(-1)" aria-label="Previous month">&#8249;</button>
+<button id="calNext" onclick="moveMonth(1)" aria-label="Next month">&#8250;</button>
+</div>
+</div>
+
+<div class="cal-weekdays">
+<span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+</div>
+
+<div id="calGrid" class="cal-grid"></div>
+
+<div id="calDetail" class="cal-detail"></div>
+
+<div class="cal-stats">
+<div class="cal-stat">
+<div id="statMonth" class="cal-stat-num">0</div>
+<div class="cal-stat-label">workouts this month</div>
+</div>
+<div class="cal-stat">
+<div id="statStreak" class="cal-stat-num">0</div>
+<div class="cal-stat-label">day streak</div>
+</div>
+</div>
+
+</div>
+
+<!-- Workout ideas -->
+
+<div class="card">
+
+<div class="ideas-top">
+<div class="section-title">Workout ideas</div>
+<button class="ideas-add" onclick="openIdea()">+ Add</button>
+</div>
+
+<div id="ideaChips" class="chips"></div>
+
+<div id="ideaList"></div>
+
+</div>
+
 <div class="card">
 <button class="settings-btn" onclick="editGoals()">
 Edit workouts &amp; goals
@@ -696,6 +1081,43 @@ Reset this week
 <div id="buddyBubbleLead" class="buddy-bubble-lead"></div>
 <div id="buddyBubbleTitle" class="buddy-bubble-title"></div>
 <div id="buddyBubbleText" class="buddy-bubble-text"></div>
+</div>
+
+<!-- Idea editor -->
+
+<div id="ideaSheet" class="editor" onclick="closeIdeaBackdrop(event)">
+<div class="editor-card">
+
+<div id="ideaSheetTitle" class="editor-title">New workout idea</div>
+
+<div class="editor-hint">
+Save a workout so you can find it again later.
+</div>
+
+<div class="field-label">Name</div>
+<input id="ideaName" class="field" type="text" maxlength="60" placeholder="e.g. 20 min glute burner">
+
+<div class="field-label">Workout type</div>
+<select id="ideaType" class="field"></select>
+
+<div class="field-label">Video link (optional)</div>
+<input id="ideaLink" class="field" type="url" inputmode="url" placeholder="Paste a TikTok, Instagram or YouTube link">
+
+<div class="field-label">Exercises &amp; notes</div>
+<textarea id="ideaNotes" class="field" placeholder="3x12 hip thrusts&#10;3x15 glute bridges&#10;..."></textarea>
+
+<div class="field-tip">
+Tip: screenshot the exercise list in a video, long-press the text in the screenshot to copy it, then paste it here.
+</div>
+
+<div class="buttons" style="margin-top:16px">
+<button class="undo-btn" onclick="closeIdea()">Cancel</button>
+<button class="log-btn" onclick="saveIdea()">Save</button>
+</div>
+
+<button id="ideaDelete" class="delete-link" onclick="deleteIdea()">Delete this idea</button>
+
+</div>
 </div>
 
 <!-- Workout editor -->
@@ -827,6 +1249,11 @@ JSON.stringify(goals)
 }
 
 function render() {
+
+if (typeof renderCalendar === "function") {
+renderCalendar();
+renderIdeas();
+}
 
 const cards = document.getElementById("cards");
 
@@ -1584,6 +2011,14 @@ workoutHistory.today = {};
 
 saveHistory();
 
+/* Clear this week's days from the calendar too */
+
+Object.keys(workoutLog).forEach(day => {
+if (day >= currentWeek) delete workoutLog[day];
+});
+
+saveLog();
+
 save();
 
 render();
@@ -1646,6 +2081,15 @@ workoutHistory.today[category] =
 
 saveHistory();
 
+const today = dayKey(new Date());
+
+if (!workoutLog[today]) workoutLog[today] = {};
+
+workoutLog[today][category] =
+(workoutLog[today][category] || 0) + 1;
+
+saveLog();
+
 }
 
 function noteUndone(category) {
@@ -1661,6 +2105,24 @@ delete workoutHistory.today[category];
 }
 
 saveHistory();
+
+}
+
+const today = dayKey(new Date());
+
+if (workoutLog[today] && workoutLog[today][category]) {
+
+workoutLog[today][category]--;
+
+if (workoutLog[today][category] <= 0) {
+delete workoutLog[today][category];
+}
+
+if (Object.keys(workoutLog[today]).length === 0) {
+delete workoutLog[today];
+}
+
+saveLog();
 
 }
 
@@ -1689,6 +2151,40 @@ workoutHistory.today = newToday;
 workoutHistory.last = newLast;
 
 saveHistory();
+
+/* Rename in the day log and the idea bank too */
+
+const renames = {};
+
+rows.forEach(row => {
+if (row.original !== null && row.original !== row.name) {
+renames[row.original] = row.name;
+}
+});
+
+if (Object.keys(renames).length > 0) {
+
+Object.keys(workoutLog).forEach(day => {
+
+const entry = {};
+
+Object.keys(workoutLog[day]).forEach(name => {
+entry[renames[name] || name] = workoutLog[day][name];
+});
+
+workoutLog[day] = entry;
+
+});
+
+saveLog();
+
+ideas.forEach(idea => {
+if (renames[idea.type]) idea.type = renames[idea.type];
+});
+
+saveIdeas();
+
+}
 
 }
 
@@ -1905,6 +2401,870 @@ lead: "Today I recommend",
 title: pick,
 text: reason + pace
 };
+
+}
+
+/*
+Day-by-day log for the calendar:
+{ "2026-12-09": { "Glutes": 1, "Cardio": 1 } }
+*/
+
+let workoutLog =
+JSON.parse(localStorage.getItem("workoutLog")) || {};
+
+function saveLog() {
+
+localStorage.setItem(
+"workoutLog",
+JSON.stringify(workoutLog)
+);
+
+}
+
+function logTotal(day) {
+
+const entry = workoutLog[day];
+
+if (!entry) return 0;
+
+return Object.values(entry).reduce((a, b) => a + b, 0);
+
+}
+
+function shiftDay(date, days) {
+
+const copy = new Date(date);
+
+copy.setDate(copy.getDate() + days);
+
+return copy;
+
+}
+
+/*
+Streak: days in a row with at least one workout,
+counting back from today (or from yesterday if
+today hasn't happened yet).
+*/
+
+function currentStreak() {
+
+let date = new Date();
+
+if (logTotal(dayKey(date)) === 0) {
+date = shiftDay(date, -1);
+}
+
+let streak = 0;
+
+while (logTotal(dayKey(date)) > 0) {
+streak++;
+date = shiftDay(date, -1);
+}
+
+return streak;
+
+}
+
+/* ---------- Calendar ---------- */
+
+const monthNames = [
+"January", "February", "March", "April", "May", "June",
+"July", "August", "September", "October", "November", "December"
+];
+
+const shortDays =
+["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth();
+let calSelected = null;
+
+function moveMonth(step) {
+
+calMonth += step;
+
+if (calMonth > 11) { calMonth = 0; calYear++; }
+if (calMonth < 0) { calMonth = 11; calYear--; }
+
+calSelected = null;
+
+renderCalendar();
+
+}
+
+function renderCalendar() {
+
+const grid =
+document.getElementById("calGrid");
+
+const now = new Date();
+
+const todayKey = dayKey(now);
+
+const isCurrentMonth =
+calYear === now.getFullYear() &&
+calMonth === now.getMonth();
+
+document.getElementById("calMonth").textContent =
+`${monthNames[calMonth]} ${calYear}`;
+
+document.getElementById("calNext").disabled =
+isCurrentMonth ||
+calYear > now.getFullYear() ||
+(calYear === now.getFullYear() && calMonth > now.getMonth());
+
+grid.innerHTML = "";
+
+const first = new Date(calYear, calMonth, 1);
+
+/* Monday-first offset */
+
+const lead = (first.getDay() + 6) % 7;
+
+for (let i = 0; i < lead; i++) {
+
+const blank = document.createElement("div");
+
+blank.className = "cal-day empty";
+
+grid.appendChild(blank);
+
+}
+
+const daysInMonth =
+new Date(calYear, calMonth + 1, 0).getDate();
+
+const categories = Object.keys(goals);
+
+let monthTotal = 0;
+
+for (let d = 1; d <= daysInMonth; d++) {
+
+const date = new Date(calYear, calMonth, d);
+
+const key = dayKey(date);
+
+const entry = workoutLog[key] || {};
+
+const total = logTotal(key);
+
+monthTotal += total;
+
+const cell = document.createElement("button");
+
+cell.className = "cal-day";
+
+cell.setAttribute("aria-label", key);
+
+if (key > todayKey) cell.classList.add("future");
+if (key === todayKey) cell.classList.add("today");
+if (total > 0) cell.classList.add("done");
+if (key === calSelected) cell.classList.add("selected");
+
+const num = document.createElement("span");
+
+num.textContent = d;
+
+cell.appendChild(num);
+
+const dots = document.createElement("div");
+
+dots.className = "cal-dots";
+
+Object.keys(entry)
+.slice(0, 3)
+.forEach(name => {
+
+const dot = document.createElement("span");
+
+const index = categories.indexOf(name);
+
+dot.style.background =
+index >= 0 ? colorFor(index) : "#bbb";
+
+dots.appendChild(dot);
+
+});
+
+cell.appendChild(dots);
+
+cell.addEventListener("click", () => {
+
+calSelected = calSelected === key ? null : key;
+
+renderCalendar();
+
+});
+
+grid.appendChild(cell);
+
+}
+
+document.getElementById("statMonth").textContent = monthTotal;
+
+document.getElementById("statStreak").textContent = currentStreak();
+
+renderCalDetail();
+
+}
+
+function describeDay(key) {
+
+const entry = workoutLog[key] || {};
+
+return Object.keys(entry)
+.map(name =>
+entry[name] > 1 ? `${name} ×${entry[name]}` : name
+)
+.join(", ");
+
+}
+
+function renderCalDetail() {
+
+const detail =
+document.getElementById("calDetail");
+
+if (!calSelected) {
+
+detail.textContent = "";
+
+return;
+
+}
+
+const parts = calSelected.split("-").map(Number);
+
+const date = new Date(parts[0], parts[1] - 1, parts[2]);
+
+const label =
+`${shortDays[date.getDay()]} ${monthNames[date.getMonth()].slice(0, 3)} ${date.getDate()}`;
+
+const what = describeDay(calSelected);
+
+detail.textContent =
+what
+? `${label}: ${what}`
+: `${label}: rest day`;
+
+}
+
+/* ---------- Workout ideas bank ---------- */
+
+let ideas =
+JSON.parse(localStorage.getItem("workoutIdeas")) || [];
+
+let ideaFilter = "All";
+let editingIdeaId = null;
+let expandedIdeas = {};
+
+function saveIdeas() {
+
+localStorage.setItem(
+"workoutIdeas",
+JSON.stringify(ideas)
+);
+
+}
+
+function ideaTypes() {
+
+const types = Object.keys(goals);
+
+ideas.forEach(idea => {
+if (idea.type && !types.includes(idea.type)) {
+types.push(idea.type);
+}
+});
+
+return types;
+
+}
+
+function typeColor(type) {
+
+const index = Object.keys(goals).indexOf(type);
+
+return index >= 0 ? colorFor(index) : "#bbb";
+
+}
+
+function renderIdeas() {
+
+const chips =
+document.getElementById("ideaChips");
+
+const list =
+document.getElementById("ideaList");
+
+chips.innerHTML = "";
+
+const types = ideaTypes();
+
+if (!types.includes(ideaFilter) && ideaFilter !== "All") {
+ideaFilter = "All";
+}
+
+["All"].concat(types).forEach(type => {
+
+const chip = document.createElement("button");
+
+chip.className =
+"chip" + (type === ideaFilter ? " active" : "");
+
+if (type !== "All") {
+
+const dot = document.createElement("span");
+
+dot.className = "chip-dot";
+
+dot.style.background = typeColor(type);
+
+chip.appendChild(dot);
+
+}
+
+chip.appendChild(document.createTextNode(type));
+
+chip.addEventListener("click", () => {
+
+ideaFilter = type;
+
+renderIdeas();
+
+});
+
+chips.appendChild(chip);
+
+});
+
+list.innerHTML = "";
+
+const shown =
+ideas.filter(
+idea => ideaFilter === "All" || idea.type === ideaFilter
+);
+
+if (shown.length === 0) {
+
+const empty = document.createElement("div");
+
+empty.className = "ideas-empty";
+
+empty.textContent =
+ideas.length === 0
+? "Nothing saved yet. Add a workout you want to remember: a video link, an exercise list, or both."
+: `No ${ideaFilter} ideas yet.`;
+
+list.appendChild(empty);
+
+return;
+
+}
+
+shown.forEach(idea => {
+
+const card = document.createElement("div");
+
+const longNotes =
+idea.notes && (idea.notes.length > 90 || idea.notes.split("\n").length > 2);
+
+card.className =
+"idea" + (longNotes && !expandedIdeas[idea.id] ? " collapsed" : "");
+
+const top = document.createElement("div");
+
+top.className = "idea-top";
+
+const main = document.createElement("div");
+
+main.className = "idea-main";
+
+const name = document.createElement("div");
+
+name.className = "idea-name";
+
+name.textContent = idea.name;
+
+main.appendChild(name);
+
+if (idea.type) {
+
+const type = document.createElement("div");
+
+type.className = "idea-type";
+
+const dot = document.createElement("span");
+
+dot.className = "chip-dot";
+
+dot.style.background = typeColor(idea.type);
+
+type.appendChild(dot);
+
+type.appendChild(document.createTextNode(idea.type));
+
+main.appendChild(type);
+
+}
+
+top.appendChild(main);
+
+const actions = document.createElement("div");
+
+actions.className = "idea-actions";
+
+if (idea.link) {
+
+const link = document.createElement("a");
+
+link.href = idea.link;
+link.target = "_blank";
+link.rel = "noopener";
+link.textContent = "▶";
+link.setAttribute("aria-label", "Open video");
+
+actions.appendChild(link);
+
+}
+
+const edit = document.createElement("button");
+
+edit.textContent = "✎";
+edit.setAttribute("aria-label", "Edit idea");
+
+edit.addEventListener("click", () => openIdea(idea.id));
+
+actions.appendChild(edit);
+
+top.appendChild(actions);
+
+card.appendChild(top);
+
+if (idea.notes) {
+
+const notes = document.createElement("div");
+
+notes.className = "idea-notes";
+
+notes.textContent = idea.notes;
+
+card.appendChild(notes);
+
+if (longNotes) {
+
+const more = document.createElement("button");
+
+more.className = "idea-more";
+
+more.textContent =
+expandedIdeas[idea.id] ? "Show less" : "Show more";
+
+more.addEventListener("click", () => {
+
+expandedIdeas[idea.id] = !expandedIdeas[idea.id];
+
+renderIdeas();
+
+});
+
+card.appendChild(more);
+
+}
+
+}
+
+list.appendChild(card);
+
+});
+
+}
+
+function fillTypeSelect(selected) {
+
+const select =
+document.getElementById("ideaType");
+
+select.innerHTML = "";
+
+const types = ideaTypes();
+
+if (selected && !types.includes(selected)) types.push(selected);
+
+types.concat(["Other"]).forEach(type => {
+
+const option = document.createElement("option");
+
+option.value = type;
+option.textContent = type;
+
+if (type === selected) option.selected = true;
+
+select.appendChild(option);
+
+});
+
+}
+
+function openIdea(id) {
+
+editingIdeaId = id || null;
+
+const idea =
+ideas.find(item => item.id === id) || {};
+
+document.getElementById("ideaSheetTitle").textContent =
+id ? "Edit workout idea" : "New workout idea";
+
+document.getElementById("ideaName").value = idea.name || "";
+document.getElementById("ideaLink").value = idea.link || "";
+document.getElementById("ideaNotes").value = idea.notes || "";
+
+fillTypeSelect(
+idea.type ||
+(ideaFilter !== "All" ? ideaFilter : Object.keys(goals)[0])
+);
+
+document.getElementById("ideaDelete").style.display =
+id ? "block" : "none";
+
+document
+.getElementById("ideaSheet")
+.classList.add("show");
+
+if (!id) {
+
+setTimeout(() => {
+document.getElementById("ideaName").focus();
+}, 250);
+
+}
+
+}
+
+function cleanLink(value) {
+
+const link = value.trim();
+
+if (!link) return "";
+
+if (/^https?:\/\//i.test(link)) return link;
+
+return "https://" + link;
+
+}
+
+function saveIdea() {
+
+const name =
+document.getElementById("ideaName").value.trim();
+
+if (!name) {
+
+alert("Give the workout a name.");
+
+return;
+
+}
+
+const data = {
+name,
+type: document.getElementById("ideaType").value,
+link: cleanLink(document.getElementById("ideaLink").value),
+notes: document.getElementById("ideaNotes").value.trim()
+};
+
+if (editingIdeaId) {
+
+const idea =
+ideas.find(item => item.id === editingIdeaId);
+
+Object.assign(idea, data);
+
+} else {
+
+ideas.unshift(
+Object.assign(
+{ id: Date.now().toString(36), created: dayKey(new Date()) },
+data
+)
+);
+
+}
+
+saveIdeas();
+
+renderIdeas();
+
+closeIdea();
+
+}
+
+function deleteIdea() {
+
+if (!editingIdeaId) return;
+
+if (!confirm("Delete this workout idea?")) return;
+
+ideas = ideas.filter(item => item.id !== editingIdeaId);
+
+saveIdeas();
+
+renderIdeas();
+
+closeIdea();
+
+}
+
+function closeIdea() {
+
+document
+.getElementById("ideaSheet")
+.classList.remove("show");
+
+editingIdeaId = null;
+
+}
+
+function closeIdeaBackdrop(event) {
+
+if (event.target.id === "ideaSheet") closeIdea();
+
+}
+
+/* ---------- "You're done for today" greeting ---------- */
+
+function weekSummary() {
+
+const categories = Object.keys(goals);
+
+let totalGoal = 0;
+let totalDone = 0;
+
+categories.forEach(category => {
+
+const goal = Number(goals[category]) || 0;
+
+totalGoal += goal;
+
+totalDone += Math.min(counts[category] || 0, goal);
+
+});
+
+const weekday = new Date().getDay();
+
+const daysLeft = weekday === 0 ? 1 : 8 - weekday;
+
+return {
+totalGoal,
+totalDone,
+totalLeft: totalGoal - totalDone,
+daysLeft,
+daysAfterToday: daysLeft - 1
+};
+
+}
+
+function doneMessages(info) {
+
+const {
+done, first, count, streak, week, dayName, weekend, verb
+} = info;
+
+const all = [];
+
+const add = (condition, lead, title, text) => {
+if (condition) all.push({ lead, title, text });
+};
+
+const finished = week.totalLeft === 0;
+const behind = week.totalLeft > week.daysAfterToday;
+const onPace = !finished && !behind;
+
+/* Whole week finished */
+
+add(finished, "Week complete", "Full couch privileges",
+`${done} today and every goal is checked off. Anything else this week is extra credit.`);
+
+add(finished, "Week complete", "Nothing left to do",
+`${week.totalGoal} for ${week.totalGoal}. I'd flex but I only have the one dumbbell.`);
+
+add(finished, "Week complete", "You're done. Like, done done.",
+`The whole week is finished. Go lie down somewhere soft.`);
+
+add(finished, "Week complete", "Showing off a little",
+`Every goal hit. The group chat should hear about this.`);
+
+/* On pace: today is done */
+
+add(onPace, "You're done for today", `${first} is in the books`,
+`Nothing left for today but snacks. ${week.totalDone} of ${week.totalGoal} for the week.`);
+
+add(onPace, "You're done for today", "Clocking you out",
+`${done} ${verb} logged and you're on pace. I'm cutting you loose.`);
+
+add(onPace, "You're done for today", "Sit down, you've earned it",
+`${done} done. The couch has been notified.`);
+
+add(onPace, "You're done for today", "That's a wrap",
+`${done} today. ${week.totalLeft} left this week with ${week.daysAfterToday} ${week.daysAfterToday === 1 ? "day" : "days"} to go, so you're good.`);
+
+add(onPace, "You're done for today", "Consistency is hot",
+`${first} logged. Future you says thanks.`);
+
+add(onPace, "You're done for today", "Rest is part of the plan",
+`${done} ${verb} done. Stretch, hydrate, scroll guilt-free.`);
+
+add(onPace && count >= 2, "You're done for today", "Two workouts??",
+`${done} in one day. Sit down, you've done enough.`);
+
+add(onPace && count >= 2, "You're done for today", "Okay overachiever",
+`${done} today. That's a double, and I'm not asking for a triple.`);
+
+add(onPace && streak >= 3, "You're done for today", `${streak} days in a row`,
+`${first} is logged. Streak's alive. I'd flex but I only have the one dumbbell.`);
+
+add(onPace && streak >= 5, "You're done for today", `${streak}-day streak`,
+`${done} today. At this point you're just showing off.`);
+
+add(onPace && dayName === "Monday", "You're done for today", "Monday? Already?",
+`${first} logged on a Monday. Showing off a little, but go off.`);
+
+add(onPace && dayName === "Friday", "You're done for today", "Friday workout secured",
+`${done} ${verb} done. Weekend officially unlocked.`);
+
+add(onPace && weekend, "You're done for today", "Weekend workout, respect",
+`${done} on a ${dayName}. Rest is yours now.`);
+
+add(onPace && week.totalLeft === 1, "You're done for today", "One left",
+`${done} ${verb} logged. One more this week and it's a clean sweep.`);
+
+/* Logged today, but the week is behind */
+
+add(behind, "Today's logged", "But one more would help",
+`${done} ${verb} done. The week's still behind though: ${week.totalLeft} left and ${week.daysAfterToday} ${week.daysAfterToday === 1 ? "day" : "days"} after today.`);
+
+add(behind, "Today's logged", "Good start",
+`${first} is in. If you've got it in you, a second one today would get the week back on track.`);
+
+add(behind, "Today's logged", "Not nothing",
+`${done} done. ${week.totalLeft} to go this week, so tomorrow's a double unless you squeeze one more in.`);
+
+add(behind, "Today's logged", "Credit where it's due",
+`${done} today. You're a little behind for the week, but a workout is a workout.`);
+
+add(behind, "Today's logged", "Keep it rolling",
+`${first} is done. ${week.totalLeft} left this week, so I'd keep the momentum going tomorrow.`);
+
+add(behind && count >= 2, "Today's logged", "A double, nice",
+`${done} today. Still ${week.totalLeft} to go, but that's how you catch up.`);
+
+add(behind && week.daysAfterToday === 0, "Today's logged", "Last day of the week",
+`${done} ${verb} logged. ${week.totalLeft} left and no days after today, so it's now or next week.`);
+
+return all;
+
+}
+
+function pickDoneMessage() {
+
+const categories = Object.keys(goals);
+
+const doneToday =
+categories.filter(category => workoutHistory.today[category]);
+
+if (doneToday.length === 0) return null;
+
+const count =
+doneToday.reduce(
+(sum, category) => sum + workoutHistory.today[category],
+0
+);
+
+const day = new Date().getDay();
+
+const info = {
+done: listNames(doneToday),
+first: doneToday[0],
+count,
+streak: currentStreak(),
+week: weekSummary(),
+dayName: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][day],
+verb: doneToday.length === 1 ? "is" : "are",
+weekend: day === 0 || day === 6
+};
+
+const options = doneMessages(info);
+
+if (options.length === 0) return null;
+
+const lastTitle = localStorage.getItem("doneGreetLast") || "";
+
+const fresh =
+options.filter(option => option.title !== lastTitle);
+
+const choice =
+pickRandom(fresh.length > 0 ? fresh : options);
+
+localStorage.setItem("doneGreetLast", choice.title);
+
+return choice;
+
+}
+
+function maybeGreetDone() {
+
+rollDay();
+
+const categories = Object.keys(goals);
+
+const count =
+categories.reduce(
+(sum, category) => sum + (workoutHistory.today[category] || 0),
+0
+);
+
+if (count === 0) return false;
+
+const stamp = `${dayKey(new Date())}|${count}`;
+
+if (localStorage.getItem("doneGreetStamp") === stamp) return false;
+
+if (buddyTucked || bubbleOpen) return false;
+
+const message = pickDoneMessage();
+
+if (!message) return false;
+
+localStorage.setItem("doneGreetStamp", stamp);
+
+setTimeout(() => {
+
+if (bubbleOpen) return;
+
+const say = () =>
+showBuddyBubble(message.title, message.text, message.lead);
+
+if (sideMode) {
+
+/* Scrolled down: pop out of the side first */
+
+sidePopped = true;
+
+applyTuck(true);
+
+setTimeout(() => { if (sideMode && sidePopped) say(); }, 380);
+
+} else {
+
+say();
+
+}
+
+}, 700);
+
+return true;
 
 }
 
@@ -2363,11 +3723,46 @@ showBuddyBubble(
 
 }, 900);
 
+} else {
+
+maybeGreetDone();
+
 }
 
 scheduleFlip();
 
 }
+
+/*
+On a phone the app often comes back from the
+background instead of reloading, so check for a
+new day and greet when it comes back into view.
+*/
+
+document.addEventListener("visibilitychange", () => {
+
+if (document.hidden) return;
+
+const before = workoutHistory.day;
+
+rollDay();
+
+if (workoutHistory.day !== before) {
+
+/* New day: refresh counts for a possible new week too */
+
+if (getWeekKey() !== currentWeek) {
+location.reload();
+return;
+}
+
+render();
+
+}
+
+maybeGreetDone();
+
+});
 
 /*
 At the top of the page, the bubble closes if you
