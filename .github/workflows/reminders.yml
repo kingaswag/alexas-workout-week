@@ -1,0 +1,32 @@
+name: Nightly workout reminder
+
+on:
+  schedule:
+    # 6pm in Michigan is 22:00 UTC in summer and 23:00 UTC in winter.
+    # The script checks the local hour, so only one of these actually sends.
+    - cron: "0 22 * * *"
+    - cron: "0 23 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Send a test right now (ignores the time)"
+        type: boolean
+        default: true
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - run: npm install web-push@3 --no-save --silent
+
+      - run: node send-reminder.js
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          FORCE_SEND: ${{ github.event_name == 'workflow_dispatch' && inputs.force && 'true' || 'false' }}
