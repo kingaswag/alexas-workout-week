@@ -1,40 +1,53 @@
-const CACHE_NAME = "workout-week-v2";
+/*
+  Service worker for My Workout Week.
+  It only handles push notifications. It does NOT cache
+  the app, so updates always show up on the next open.
+*/
 
-const FILES_TO_CACHE = [
-  "./",
-  "./index.html",
-  "./manifest.webmanifest",
-  "./icon.png"
-];
-
-self.addEventListener("install", event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => {
-      return cache.addAll(FILES_TO_CACHE);
-    })
-  );
-
+self.addEventListener("install", () => {
   self.skipWaiting();
 });
 
 self.addEventListener("activate", event => {
-  event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(
-        keys
-          .filter(key => key !== CACHE_NAME)
-          .map(key => caches.delete(key))
-      )
-    )
-  );
-
-  self.clients.claim();
+  event.waitUntil(self.clients.claim());
 });
 
-self.addEventListener("fetch", event => {
-  event.respondWith(
-    caches.match(event.request).then(response => {
-      return response || fetch(event.request);
+self.addEventListener("push", event => {
+  let data = {};
+
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch (error) {
+    data = { body: event.data ? event.data.text() : "" };
+  }
+
+  const title = data.title || "Did you get your workout in?";
+
+  const options = {
+    body: data.body || "The cat is asking.",
+    icon: "./icon.png",
+    badge: "./icon.png",
+    tag: "workout-reminder",
+    renotify: true,
+    data: { url: "./" }
+  };
+
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+
+  const target = new URL("./", self.location.href).href;
+
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
+      for (const client of list) {
+        if (client.url.startsWith(target) && "focus" in client) {
+          return client.focus();
+        }
+      }
+      return self.clients.openWindow(target);
     })
   );
 });

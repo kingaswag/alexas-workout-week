@@ -863,6 +863,93 @@ margin-top: 10px;
 font-weight: 500;
 }
 
+.buddy-bubble-actions {
+display: flex;
+gap: 8px;
+margin-top: 12px;
+}
+
+.buddy-bubble-actions:empty {
+display: none;
+}
+
+.buddy-bubble-actions button {
+flex: 1;
+padding: 10px;
+font-size: 14px;
+}
+
+.bubble-primary {
+background: #ffc928;
+color: #252525;
+}
+
+.bubble-secondary {
+background: rgba(255,255,255,0.14);
+color: white;
+}
+
+.reminder-row {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 10px;
+padding: 4px 0 14px;
+border-bottom: 1px solid #f1efec;
+margin-bottom: 12px;
+}
+
+.reminder-label {
+font-size: 15px;
+font-weight: 600;
+}
+
+.reminder-status {
+font-size: 13px;
+color: #777;
+margin-top: 2px;
+}
+
+.reminder-btn {
+flex-shrink: 0;
+padding: 9px 14px;
+font-size: 13px;
+background: #f1efec;
+color: #333;
+}
+
+.reminder-btn.on {
+background: #252525;
+color: white;
+}
+
+.code-box {
+width: 100%;
+border: 1px solid #e5e1dc;
+border-radius: 12px;
+padding: 12px;
+font-family: ui-monospace, Menlo, monospace;
+font-size: 12px;
+line-height: 1.4;
+color: #444;
+background: #faf8f5;
+min-height: 110px;
+resize: none;
+word-break: break-all;
+}
+
+.steps {
+color: #555;
+font-size: 14px;
+line-height: 1.55;
+padding-left: 20px;
+margin: 8px 0 14px;
+}
+
+.steps li {
+margin-bottom: 6px;
+}
+
 .reset-btn {
 width: 100%;
 background: transparent;
@@ -1238,6 +1325,15 @@ aria-label="Weekly workout progress"
 </div>
 
 <div class="card">
+
+<div class="reminder-row">
+<div>
+<div class="reminder-label">Nightly reminder</div>
+<div id="reminderStatus" class="reminder-status">Off</div>
+</div>
+<button id="reminderBtn" class="reminder-btn" onclick="reminderButton()">Turn on</button>
+</div>
+
 <button class="settings-btn" onclick="editGoals()">
 Edit workouts &amp; goals
 </button>
@@ -1322,6 +1418,35 @@ Reset this week
 <div id="buddyBubbleLead" class="buddy-bubble-lead"></div>
 <div id="buddyBubbleTitle" class="buddy-bubble-title"></div>
 <div id="buddyBubbleText" class="buddy-bubble-text"></div>
+<div id="buddyBubbleActions" class="buddy-bubble-actions"></div>
+</div>
+
+<!-- Reminder code sheet -->
+
+<div id="reminderSheet" class="editor" onclick="if (event.target.id === 'reminderSheet') closeReminderSheet()">
+<div class="editor-card">
+
+<div class="editor-title">One more step</div>
+
+<div class="editor-hint">
+Notifications are allowed on this phone. To start getting them, this phone's code has to be added to the app's reminder list on GitHub (once per phone).
+</div>
+
+<ol class="steps">
+<li>Tap <b>Copy code</b>.</li>
+<li>Open <b>github.com/kingaswag/alexas-workout-week</b> and tap <b>subscriptions.json</b>, then the pencil to edit.</li>
+<li>Paste the code inside the square brackets. If there's already a code in there, add a comma after it first.</li>
+<li>Tap <b>Commit changes</b>. Reminders start the next evening.</li>
+</ol>
+
+<textarea id="reminderCode" class="code-box" readonly></textarea>
+
+<div class="buttons" style="margin-top:14px">
+<button class="undo-btn" onclick="closeReminderSheet()">Later</button>
+<button id="copyCodeBtn" class="log-btn" onclick="copyReminderCode()">Copy code</button>
+</div>
+
+</div>
 </div>
 
 <!-- Idea editor -->
@@ -3858,13 +3983,36 @@ scheduleFlip();
 
 }
 
-function showBuddyBubble(title, text, lead) {
+function showBuddyBubble(title, text, lead, actions) {
 
 buddy.classList.remove("flip");
 
 document.getElementById("buddyBubbleLead").textContent = lead || "";
 document.getElementById("buddyBubbleTitle").textContent = title;
 document.getElementById("buddyBubbleText").textContent = text;
+
+const actionBox =
+document.getElementById("buddyBubbleActions");
+
+actionBox.innerHTML = "";
+
+(actions || []).forEach(action => {
+
+const btn = document.createElement("button");
+
+btn.className =
+action.primary ? "bubble-primary" : "bubble-secondary";
+
+btn.textContent = action.label;
+
+btn.addEventListener("click", event => {
+event.stopPropagation();
+action.onClick();
+});
+
+actionBox.appendChild(btn);
+
+});
 
 const rect = buddy.getBoundingClientRect();
 
@@ -3905,7 +4053,11 @@ bubbleOpen = true;
 
 clearTimeout(bubbleTimer);
 
+/* A bubble with buttons waits for an answer */
+
+if (!actions || actions.length === 0) {
 bubbleTimer = setTimeout(closeBuddyBubble, 9000);
+}
 
 }
 
@@ -4243,11 +4395,314 @@ recommendation.lead
 
 }
 
+/* ---------- Nightly reminders (push notifications) ---------- */
+
+const VAPID_PUBLIC_KEY =
+"BBEej8DFrGEoYr8MJyGbkMDO9qAhjebGqNoW4N6y8eAygWy3ukak9LI-A1o83ORYH002fa63--d38maK6BRhYEk";
+
+function pushSupported() {
+
+return (
+"Notification" in window &&
+"PushManager" in window &&
+"serviceWorker" in navigator
+);
+
+}
+
+function isHomeScreenApp() {
+
+return (
+window.navigator.standalone === true ||
+window.matchMedia("(display-mode: standalone)").matches
+);
+
+}
+
+function reminderState() {
+
+return localStorage.getItem("reminders") || "";
+
+}
+
+function urlBase64ToUint8Array(base64) {
+
+const padding = "=".repeat((4 - (base64.length % 4)) % 4);
+
+const raw = atob((base64 + padding).replace(/-/g, "+").replace(/_/g, "/"));
+
+return Uint8Array.from([...raw].map(c => c.charCodeAt(0)));
+
+}
+
+function renderReminderRow() {
+
+const status = document.getElementById("reminderStatus");
+const btn = document.getElementById("reminderBtn");
+
+if (!pushSupported()) {
+
+status.textContent =
+isHomeScreenApp()
+? "Not available on this phone"
+: "Add the app to your home screen first";
+
+btn.style.display = "none";
+
+return;
+
+}
+
+btn.style.display = "block";
+
+const state = reminderState();
+
+if (state === "on") {
+
+const registered = localStorage.getItem("reminderRegistered") === "yes";
+
+status.textContent =
+registered
+? "On. Between 6 and 7pm every night"
+: "Allowed. Add this phone's code on GitHub";
+
+btn.textContent = registered ? "Turn off" : "Show code";
+
+btn.classList.toggle("on", !registered);
+
+} else if (state === "blocked") {
+
+status.textContent =
+"Blocked. Allow it in Settings → Notifications → Workout Week";
+
+btn.textContent = "Try again";
+
+btn.classList.remove("on");
+
+} else {
+
+status.textContent = "Off";
+
+btn.textContent = "Turn on";
+
+btn.classList.add("on");
+
+}
+
+}
+
+function reminderButton() {
+
+const state = reminderState();
+
+if (state === "on") {
+
+if (localStorage.getItem("reminderRegistered") === "yes") {
+
+if (confirm("Turn off nightly reminders on this phone?")) {
+disableReminders();
+}
+
+} else {
+
+openReminderSheet();
+
+}
+
+return;
+
+}
+
+enableReminders();
+
+}
+
+async function enableReminders() {
+
+if (bubbleOpen) closeBuddyBubble();
+
+if (!pushSupported()) {
+
+alert(
+isHomeScreenApp()
+? "This phone can't receive reminders from the app."
+: "Add the app to your home screen first (Share → Add to Home Screen), then turn on reminders from there."
+);
+
+return;
+
+}
+
+try {
+
+const permission = await Notification.requestPermission();
+
+if (permission !== "granted") {
+
+localStorage.setItem("reminders", permission === "denied" ? "blocked" : "off");
+
+renderReminderRow();
+
+return;
+
+}
+
+const registration =
+await navigator.serviceWorker.register("./sw.js");
+
+await navigator.serviceWorker.ready;
+
+let subscription =
+await registration.pushManager.getSubscription();
+
+if (!subscription) {
+
+subscription =
+await registration.pushManager.subscribe({
+userVisibleOnly: true,
+applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+});
+
+}
+
+localStorage.setItem("reminders", "on");
+
+localStorage.setItem(
+"reminderSubscription",
+JSON.stringify(subscription.toJSON())
+);
+
+renderReminderRow();
+
+openReminderSheet();
+
+} catch (error) {
+
+alert("Couldn't turn on reminders: " + error.message);
+
+}
+
+}
+
+async function disableReminders() {
+
+try {
+
+const registration =
+await navigator.serviceWorker.getRegistration("./sw.js");
+
+if (registration) {
+
+const subscription =
+await registration.pushManager.getSubscription();
+
+if (subscription) await subscription.unsubscribe();
+
+}
+
+} catch (error) {}
+
+localStorage.setItem("reminders", "off");
+
+localStorage.removeItem("reminderSubscription");
+localStorage.removeItem("reminderRegistered");
+
+renderReminderRow();
+
+alert("Reminders are off on this phone. You can also delete this phone's code from subscriptions.json on GitHub, but it's not required.");
+
+}
+
+function openReminderSheet() {
+
+const code =
+localStorage.getItem("reminderSubscription") || "";
+
+document.getElementById("reminderCode").value = code;
+
+document.getElementById("copyCodeBtn").textContent = "Copy code";
+
+document.getElementById("reminderSheet").classList.add("show");
+
+}
+
+function closeReminderSheet() {
+
+document.getElementById("reminderSheet").classList.remove("show");
+
+}
+
+async function copyReminderCode() {
+
+const box = document.getElementById("reminderCode");
+
+const btn = document.getElementById("copyCodeBtn");
+
+try {
+
+await navigator.clipboard.writeText(box.value);
+
+} catch (error) {
+
+box.focus();
+box.select();
+
+try { document.execCommand("copy"); } catch (e) {}
+
+}
+
+btn.textContent = "Copied ✓";
+
+/* Once copied, treat this phone as set up */
+
+localStorage.setItem("reminderRegistered", "yes");
+
+renderReminderRow();
+
+}
+
+function askAboutReminders() {
+
+showBuddyBubble(
+"Want me to remind you at night?",
+"One nudge between 6 and 7pm every evening. Different every time.",
+"New",
+[
+{
+label: "Not now",
+onClick: () => {
+localStorage.setItem("reminders", "off");
+closeBuddyBubble();
+}
+},
+{
+label: "Turn on",
+primary: true,
+onClick: enableReminders
+}
+]
+);
+
+}
+
+function shouldAskAboutReminders() {
+
+return (
+pushSupported() &&
+reminderState() === "" &&
+localStorage.getItem("buddyIntro") === "yes" &&
+!buddyTucked
+);
+
+}
+
 function startBuddy() {
 
 applyTuck(false);
 
 updateSideMode(false);
+
+renderReminderRow();
 
 if (!localStorage.getItem("buddyIntro") && !buddyTucked) {
 
@@ -4261,6 +4716,10 @@ showBuddyBubble(
 );
 
 }, 900);
+
+} else if (shouldAskAboutReminders()) {
+
+setTimeout(askAboutReminders, 900);
 
 } else {
 
