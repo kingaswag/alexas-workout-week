@@ -434,6 +434,81 @@ border: 1px dashed #cfc9c2;
 margin: 4px 0 18px;
 }
 
+/* Streak pill on the front page */
+
+.streak {
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 8px;
+margin: 16px auto 0;
+padding: 9px 16px;
+border-radius: 99px;
+background: #f7f3ee;
+color: #777;
+font-size: 14px;
+font-weight: 600;
+width: fit-content;
+max-width: 100%;
+transition: transform 0.25s ease, background 0.3s ease, color 0.3s ease;
+}
+
+.streak-flame {
+font-size: 17px;
+line-height: 1;
+filter: grayscale(1);
+opacity: 0.5;
+}
+
+.streak.lit {
+background: #fff1e6;
+color: #d2501e;
+}
+
+.streak.lit .streak-flame {
+filter: none;
+opacity: 1;
+animation: flame-flicker 1.6s ease-in-out infinite;
+}
+
+.streak.hot {
+background: linear-gradient(135deg, #ff9a1f, #ff4f9a);
+color: white;
+box-shadow: 0 6px 18px rgba(255, 110, 60, 0.35);
+}
+
+.streak.pop {
+animation: streak-pop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@keyframes flame-flicker {
+0%, 100% { transform: scale(1) rotate(-3deg); }
+50% { transform: scale(1.15) rotate(3deg); }
+}
+
+@keyframes streak-pop {
+0% { transform: scale(1); }
+40% { transform: scale(1.15); }
+100% { transform: scale(1); }
+}
+
+.celebration-streak {
+display: inline-flex;
+align-items: center;
+gap: 6px;
+margin: 0 auto 16px;
+padding: 7px 14px;
+border-radius: 99px;
+background: #fff1e6;
+color: #d2501e;
+font-size: 14px;
+font-weight: 700;
+}
+
+.celebration-streak:empty {
+display: none;
+}
+
 /* Month calendar */
 
 .cal-head {
@@ -1126,6 +1201,11 @@ aria-label="Weekly workout progress"
 
 <div id="ringLegend" class="ring-legend"></div>
 
+<div id="streak" class="streak">
+<span class="streak-flame">🔥</span>
+<span id="streakText">Start a streak today</span>
+</div>
+
 </div>
 
 <div id="cards"></div>
@@ -1299,6 +1379,8 @@ Workout complete
 Nice work.
 </div>
 
+<div id="celebrationStreak" class="celebration-streak"></div>
+
 <button class="celebration-close" onclick="hideCelebration()">
 Done
 </button>
@@ -1392,6 +1474,7 @@ function render() {
 if (typeof renderCalendar === "function") {
 renderCalendar();
 renderIdeas();
+renderStreak();
 }
 
 const cards = document.getElementById("cards");
@@ -1810,6 +1893,26 @@ subtitle.textContent =
 getRandomBlurb();
 
 }
+
+const streak = currentStreak();
+
+const streakChip =
+document.getElementById("celebrationStreak");
+
+if (streak >= 2) {
+
+streakChip.textContent =
+streakMilestones[streak]
+? `🔥 ${streakMilestones[streak]}`
+: `🔥 ${streak} day streak`;
+
+} else {
+
+streakChip.textContent = "";
+
+}
+
+popStreak();
 
 document
 .getElementById("celebration")
@@ -2602,6 +2705,65 @@ date = shiftDay(date, -1);
 }
 
 return streak;
+
+}
+
+/* ---------- Streak pill ---------- */
+
+const streakMilestones = {
+3: "3 days. It's a habit now.",
+5: "5 days. Unstoppable.",
+7: "A full week. Legendary.",
+10: "10 days straight. Who are you?",
+14: "Two weeks. Elite.",
+21: "21 days. Officially a lifestyle.",
+30: "30 days. Icon behavior."
+};
+
+function streakLabel(streak, todayDone) {
+
+if (streak === 0) return "Start a streak today";
+
+if (streakMilestones[streak]) return `${streakMilestones[streak]}`;
+
+if (!todayDone) {
+return `${streak} day streak. Keep it alive today`;
+}
+
+return `${streak} day streak`;
+
+}
+
+function renderStreak() {
+
+const pill = document.getElementById("streak");
+
+const text = document.getElementById("streakText");
+
+if (!pill) return;
+
+const streak = currentStreak();
+
+const todayDone = logTotal(dayKey(new Date())) > 0;
+
+text.textContent = streakLabel(streak, todayDone);
+
+pill.classList.toggle("lit", streak > 0);
+pill.classList.toggle("hot", streak >= 7);
+
+}
+
+function popStreak() {
+
+const pill = document.getElementById("streak");
+
+if (!pill) return;
+
+pill.classList.remove("pop");
+
+void pill.offsetWidth;
+
+pill.classList.add("pop");
 
 }
 
