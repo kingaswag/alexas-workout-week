@@ -42,6 +42,97 @@ margin: 8px 0 6px;
 letter-spacing: -1px;
 }
 
+.header {
+display: flex;
+align-items: flex-start;
+justify-content: space-between;
+gap: 12px;
+}
+
+.header-text {
+min-width: 0;
+}
+
+.header-icons {
+display: flex;
+gap: 8px;
+flex-shrink: 0;
+margin-top: 6px;
+}
+
+.icon-btn {
+width: 42px;
+height: 42px;
+padding: 0;
+border-radius: 14px;
+background: white;
+border: 1px solid #e5e1dc;
+color: #252525;
+display: flex;
+align-items: center;
+justify-content: center;
+box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+-webkit-tap-highlight-color: transparent;
+}
+
+.icon-btn svg {
+width: 20px;
+height: 20px;
+}
+
+.panel {
+position: fixed;
+inset: 0;
+background: #f7f3ee;
+z-index: 850;
+overflow-y: auto;
+-webkit-overflow-scrolling: touch;
+padding: calc(14px + env(safe-area-inset-top, 0px)) 14px 40px;
+transform: translateX(100%);
+transition: transform 0.25s ease;
+}
+
+.panel.show {
+transform: translateX(0);
+}
+
+.panel-inner {
+max-width: 680px;
+margin: 0 auto;
+}
+
+.panel-head {
+display: flex;
+align-items: center;
+gap: 10px;
+margin: 6px 0 18px;
+}
+
+.panel-head h2 {
+font-size: 24px;
+font-weight: 700;
+letter-spacing: -0.5px;
+margin: 0;
+}
+
+.back-btn {
+width: 40px;
+height: 40px;
+padding: 0;
+border-radius: 12px;
+background: white;
+border: 1px solid #e5e1dc;
+color: #252525;
+font-size: 20px;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+
+body.panel-open {
+overflow: hidden;
+}
+
 .subtitle {
 color: #777;
 margin-bottom: 40px;
@@ -962,8 +1053,38 @@ font-size: 34px;
 
 <div class="app">
 
+<div class="header">
+
+<div class="header-text">
 <h1>My Workout Week</h1>
 <div class="subtitle">Choose what you want to do. I'll keep track.</div>
+</div>
+
+<div class="header-icons">
+
+<button class="icon-btn" onclick="openPanel('calendarPanel')" aria-label="Calendar">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<rect x="3" y="5" width="18" height="16" rx="3"/>
+<line x1="3" y1="10" x2="21" y2="10"/>
+<line x1="8" y1="3" x2="8" y2="7"/>
+<line x1="16" y1="3" x2="16" y2="7"/>
+<circle cx="8.5" cy="15" r="1.2" fill="currentColor" stroke="none"/>
+<circle cx="12" cy="15" r="1.2" fill="currentColor" stroke="none"/>
+<circle cx="15.5" cy="15" r="1.2" fill="currentColor" stroke="none"/>
+</svg>
+</button>
+
+<button class="icon-btn" onclick="openPanel('ideasPanel')" aria-label="Workout ideas">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M6 3h10a2 2 0 0 1 2 2v16l-4-3-4 3-4-3V5a2 2 0 0 1 2-2z" transform="translate(1 0)"/>
+<line x1="9" y1="8" x2="15" y2="8"/>
+<line x1="9" y1="12" x2="15" y2="12"/>
+</svg>
+</button>
+
+</div>
+
+</div>
 
 <!-- Weekly Progress Ring -->
 
@@ -1014,8 +1135,26 @@ aria-label="Weekly workout progress"
 <div id="remaining" class="remaining"></div>
 </div>
 
-<!-- Month calendar -->
+<div class="card">
+<button class="settings-btn" onclick="editGoals()">
+Edit workouts &amp; goals
+</button>
 
+<button class="reset-btn" onclick="resetWeek()">
+Reset this week
+</button>
+</div>
+
+</div>
+
+<!-- Calendar panel -->
+
+<div id="calendarPanel" class="panel">
+<div class="panel-inner">
+<div class="panel-head">
+<button class="back-btn" onclick="closePanel('calendarPanel')" aria-label="Back">&#8249;</button>
+<h2>Calendar</h2>
+</div>
 <div class="card">
 
 <div class="cal-head">
@@ -1047,12 +1186,21 @@ aria-label="Weekly workout progress"
 
 </div>
 
-<!-- Workout ideas -->
+</div>
+</div>
 
+<!-- Ideas panel -->
+
+<div id="ideasPanel" class="panel">
+<div class="panel-inner">
+<div class="panel-head">
+<button class="back-btn" onclick="closePanel('ideasPanel')" aria-label="Back">&#8249;</button>
+<h2>Workout ideas</h2>
+</div>
 <div class="card">
 
 <div class="ideas-top">
-<div class="section-title">Workout ideas</div>
+<div class="section-title">Saved workouts</div>
 <button class="ideas-add" onclick="openIdea()">+ Add</button>
 </div>
 
@@ -1062,16 +1210,7 @@ aria-label="Weekly workout progress"
 
 </div>
 
-<div class="card">
-<button class="settings-btn" onclick="editGoals()">
-Edit workouts &amp; goals
-</button>
-
-<button class="reset-btn" onclick="resetWeek()">
-Reset this week
-</button>
 </div>
-
 </div>
 
 <!-- Buddy's speech bubble -->
@@ -2463,6 +2602,44 @@ date = shiftDay(date, -1);
 }
 
 return streak;
+
+}
+
+/* ---------- Full-screen panels ---------- */
+
+function openPanel(id) {
+
+if (bubbleOpen) closeBuddyBubble();
+
+if (id === "calendarPanel") {
+
+calYear = new Date().getFullYear();
+calMonth = new Date().getMonth();
+calSelected = null;
+
+renderCalendar();
+
+} else {
+
+renderIdeas();
+
+}
+
+const panel = document.getElementById(id);
+
+panel.scrollTop = 0;
+
+panel.classList.add("show");
+
+document.body.classList.add("panel-open");
+
+}
+
+function closePanel(id) {
+
+document.getElementById(id).classList.remove("show");
+
+document.body.classList.remove("panel-open");
 
 }
 
