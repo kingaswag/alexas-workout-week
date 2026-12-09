@@ -563,20 +563,118 @@ overflow: visible;
 filter: drop-shadow(0 1px 1.5px rgba(0,0,0,0.25));
 }
 
-/* Backup */
+/* Settings: grouped rows + switch */
 
-.backup-row {
-display: flex;
-gap: 8px;
-margin: 0 0 12px;
+.group-label {
+font-size: 12px;
+font-weight: 600;
+letter-spacing: 0.4px;
+text-transform: uppercase;
+color: #999;
+margin: 22px 0 8px 14px;
 }
 
-.backup-row button {
+.group-label:first-of-type {
+margin-top: 4px;
+}
+
+.group + .group {
+margin-top: 22px;
+}
+
+.group {
+background: white;
+border-radius: 18px;
+overflow: hidden;
+box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+
+.row {
+display: flex;
+align-items: center;
+gap: 12px;
+width: 100%;
+padding: 14px 16px;
+background: white;
+text-align: left;
+border-radius: 0;
+color: #252525;
+font-family: inherit;
+}
+
+.row + .row {
+border-top: 1px solid #f1efec;
+}
+
+.row-btn:active {
+background: #faf8f5;
+}
+
+.row-main {
 flex: 1;
-padding: 10px;
+min-width: 0;
+}
+
+.row-title {
+font-size: 16px;
+font-weight: 500;
+line-height: 1.3;
+}
+
+.row-sub {
 font-size: 13px;
-background: #f1efec;
-color: #333;
+color: #888;
+margin-top: 2px;
+line-height: 1.35;
+}
+
+.row-chevron {
+color: #c5c0ba;
+font-size: 22px;
+line-height: 1;
+}
+
+.row-danger .row-title {
+color: #c0392b;
+text-align: center;
+font-weight: 500;
+}
+
+.settings-foot {
+text-align: center;
+color: #b5b0aa;
+font-size: 12px;
+margin-top: 28px;
+}
+
+.switch {
+flex-shrink: 0;
+width: 51px;
+height: 31px;
+padding: 2px;
+border-radius: 999px;
+background: #e4e1dc;
+position: relative;
+transition: background 0.2s ease;
+-webkit-tap-highlight-color: transparent;
+}
+
+.switch[aria-checked="true"] {
+background: #34c759;
+}
+
+.switch-knob {
+display: block;
+width: 27px;
+height: 27px;
+border-radius: 50%;
+background: white;
+box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+transition: transform 0.2s cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+
+.switch[aria-checked="true"] .switch-knob {
+transform: translateX(20px);
 }
 
 .idea-stats {
@@ -1490,30 +1588,65 @@ aria-label="Weekly workout progress"
 <button class="back-btn" onclick="closePanel('settingsPanel')" aria-label="Back">&#8249;</button>
 <h2>Settings</h2>
 </div>
-<div class="card">
 
-<div class="reminder-row">
-<div>
-<div class="reminder-label">Nightly reminder</div>
-<div id="reminderStatus" class="reminder-status">Off</div>
+<div class="group-label">Reminders</div>
+<div class="group">
+<div class="row">
+<div class="row-main">
+<div class="row-title">Nightly reminder</div>
+<div id="reminderStatus" class="row-sub">Off</div>
 </div>
-<button id="reminderBtn" class="reminder-btn" onclick="reminderButton()">Turn on</button>
+<button id="reminderSwitch" class="switch" role="switch" aria-checked="false" aria-label="Nightly reminder" onclick="reminderToggle()"><span class="switch-knob"></span></button>
 </div>
-
-<button class="settings-btn" onclick="editGoals()">
-Edit workouts &amp; goals
+<button id="reminderCodeRow" class="row row-btn" onclick="openReminderSheet()" style="display:none">
+<div class="row-main">
+<div class="row-title">Show this phone's code</div>
+<div class="row-sub">Needed once to finish setup on GitHub</div>
+</div>
+<span class="row-chevron">&#8250;</span>
 </button>
+</div>
 
-<div class="backup-row">
-<button onclick="saveBackup()">Save a backup</button>
-<button onclick="document.getElementById('restoreFile').click()">Restore a backup</button>
+<div class="group-label">Workouts</div>
+<div class="group">
+<button class="row row-btn" onclick="editGoals()">
+<div class="row-main">
+<div class="row-title">Edit workouts &amp; goals</div>
+<div class="row-sub">Rename, add, remove, set weekly targets</div>
+</div>
+<span class="row-chevron">&#8250;</span>
+</button>
+</div>
+
+<div class="group-label">Your data</div>
+<div class="group">
+<button class="row row-btn" onclick="saveBackup()">
+<div class="row-main">
+<div class="row-title">Save a backup</div>
+<div class="row-sub">Everything on this phone, as a file</div>
+</div>
+<span class="row-chevron">&#8250;</span>
+</button>
+<button class="row row-btn" onclick="document.getElementById('restoreFile').click()">
+<div class="row-main">
+<div class="row-title">Restore a backup</div>
+<div class="row-sub">Load a saved file. Replaces what's here</div>
+</div>
+<span class="row-chevron">&#8250;</span>
+</button>
 <input id="restoreFile" type="file" accept=".json,application/json" style="display:none" onchange="restoreBackup(this)">
 </div>
 
-<button class="reset-btn" onclick="resetWeek()">
-Reset this week
+<div class="group">
+<button class="row row-btn row-danger" onclick="resetWeek()">
+<div class="row-main">
+<div class="row-title">Reset this week</div>
+</div>
 </button>
 </div>
+
+<div class="settings-foot">My Workout Week · made with one dumbbell</div>
+
 </div>
 </div>
 
@@ -5173,75 +5306,71 @@ return Uint8Array.from([...raw].map(c => c.charCodeAt(0)));
 function renderReminderRow() {
 
 const status = document.getElementById("reminderStatus");
-const btn = document.getElementById("reminderBtn");
+const sw = document.getElementById("reminderSwitch");
+const codeRow = document.getElementById("reminderCodeRow");
+
+if (!status || !sw) return;
+
+const state = reminderState();
+
+const registered = localStorage.getItem("reminderRegistered") === "yes";
+
+codeRow.style.display = "none";
 
 if (!pushSupported()) {
 
 status.textContent =
 isHomeScreenApp()
 ? "Not available on this phone"
-: "Add the app to your home screen first";
+: "Add the app to your home screen to use this";
 
-btn.style.display = "none";
+sw.setAttribute("aria-checked", "false");
+sw.disabled = true;
+sw.style.opacity = "0.4";
 
 return;
 
 }
 
-btn.style.display = "block";
-
-const state = reminderState();
+sw.disabled = false;
+sw.style.opacity = "";
 
 if (state === "on") {
 
-const registered = localStorage.getItem("reminderRegistered") === "yes";
+sw.setAttribute("aria-checked", "true");
 
 status.textContent =
 registered
-? "On. Between 6 and 7pm every night"
-: "Allowed. Add this phone's code on GitHub";
+? "Between 6 and 7pm every night"
+: "Almost there. Add this phone's code on GitHub";
 
-btn.textContent = registered ? "Turn off" : "Show code";
-
-btn.classList.toggle("on", !registered);
+if (!registered) codeRow.style.display = "flex";
 
 } else if (state === "blocked") {
 
+sw.setAttribute("aria-checked", "false");
+
 status.textContent =
-"Blocked. Allow it in Settings → Notifications → Workout Week";
-
-btn.textContent = "Try again";
-
-btn.classList.remove("on");
+"Blocked. Allow it in Settings → Notifications → Workout Week, then try again";
 
 } else {
 
+sw.setAttribute("aria-checked", "false");
+
 status.textContent = "Off";
 
-btn.textContent = "Turn on";
-
-btn.classList.add("on");
-
 }
 
 }
 
-function reminderButton() {
+function reminderToggle() {
 
 const state = reminderState();
 
 if (state === "on") {
 
-if (localStorage.getItem("reminderRegistered") === "yes") {
-
 if (confirm("Turn off nightly reminders on this phone?")) {
 disableReminders();
-}
-
-} else {
-
-openReminderSheet();
-
 }
 
 return;
@@ -5249,6 +5378,12 @@ return;
 }
 
 enableReminders();
+
+}
+
+function reminderButton() {
+
+reminderToggle();
 
 }
 
