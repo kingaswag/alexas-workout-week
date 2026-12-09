@@ -44,9 +44,9 @@ letter-spacing: -1px;
 
 .header {
 display: flex;
-align-items: flex-start;
-justify-content: space-between;
-gap: 12px;
+flex-direction: column-reverse;
+align-items: stretch;
+gap: 10px;
 }
 
 .header-text {
@@ -55,14 +55,13 @@ min-width: 0;
 
 .header-icons {
 display: flex;
+justify-content: flex-end;
 gap: 8px;
-flex-shrink: 0;
-margin-top: 6px;
 }
 
 .icon-btn {
-width: 42px;
-height: 42px;
+width: 40px;
+height: 40px;
 padding: 0;
 border-radius: 14px;
 background: white;
@@ -561,6 +560,7 @@ z-index: 1;
 .buddy-hat svg {
 position: absolute;
 overflow: visible;
+filter: drop-shadow(0 1px 1.5px rgba(0,0,0,0.25));
 }
 
 /* Backup */
@@ -1332,6 +1332,13 @@ font-size: 34px;
 </svg>
 </button>
 
+<button class="icon-btn" onclick="openPanel('settingsPanel')" aria-label="Settings">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="12" cy="12" r="3"/>
+<path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
+</svg>
+</button>
+
 <button class="icon-btn" onclick="openPanel('ideasPanel')" aria-label="Workout ideas">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 <path d="M6 3h10a2 2 0 0 1 2 2v16l-4-3-4 3-4-3V5a2 2 0 0 1 2-2z" transform="translate(1 0)"/>
@@ -1406,30 +1413,6 @@ aria-label="Weekly workout progress"
 <div id="remaining" class="remaining"></div>
 </div>
 
-<div class="card">
-
-<div class="reminder-row">
-<div>
-<div class="reminder-label">Nightly reminder</div>
-<div id="reminderStatus" class="reminder-status">Off</div>
-</div>
-<button id="reminderBtn" class="reminder-btn" onclick="reminderButton()">Turn on</button>
-</div>
-
-<button class="settings-btn" onclick="editGoals()">
-Edit workouts &amp; goals
-</button>
-
-<div class="backup-row">
-<button onclick="saveBackup()">Save a backup</button>
-<button onclick="document.getElementById('restoreFile').click()">Restore a backup</button>
-<input id="restoreFile" type="file" accept=".json,application/json" style="display:none" onchange="restoreBackup(this)">
-</div>
-
-<button class="reset-btn" onclick="resetWeek()">
-Reset this week
-</button>
-</div>
 
 </div>
 
@@ -1496,6 +1479,41 @@ Reset this week
 
 </div>
 
+</div>
+</div>
+
+<!-- Settings panel -->
+
+<div id="settingsPanel" class="panel">
+<div class="panel-inner">
+<div class="panel-head">
+<button class="back-btn" onclick="closePanel('settingsPanel')" aria-label="Back">&#8249;</button>
+<h2>Settings</h2>
+</div>
+<div class="card">
+
+<div class="reminder-row">
+<div>
+<div class="reminder-label">Nightly reminder</div>
+<div id="reminderStatus" class="reminder-status">Off</div>
+</div>
+<button id="reminderBtn" class="reminder-btn" onclick="reminderButton()">Turn on</button>
+</div>
+
+<button class="settings-btn" onclick="editGoals()">
+Edit workouts &amp; goals
+</button>
+
+<div class="backup-row">
+<button onclick="saveBackup()">Save a backup</button>
+<button onclick="document.getElementById('restoreFile').click()">Restore a backup</button>
+<input id="restoreFile" type="file" accept=".json,application/json" style="display:none" onchange="restoreBackup(this)">
+</div>
+
+<button class="reset-btn" onclick="resetWeek()">
+Reset this week
+</button>
+</div>
 </div>
 </div>
 
@@ -3671,62 +3689,58 @@ return "leaf";
 
 }
 
-const hats = {
+const hatShapes = {
 
-santa: `<svg viewBox="0 0 40 30" style="left:2px;top:-15px;width:46px;height:34px">
-<path d="M6 24 C8 10 18 4 30 8 L26 26 Z" fill="#e5342b"/>
-<path d="M4 23 h26 a3 3 0 0 1 0 6 h-26 a3 3 0 0 1 0 -6 z" fill="white"/>
-<circle cx="31" cy="8" r="4.5" fill="white"/>
-</svg>`,
+santa: `<path d="M9 16 C12 1 26 -7 40 -5 C50 -4 56 -8 61 -3 C56 2 52 8 52 16 Z" fill="#e5342b"/>
+<rect x="5" y="13" width="50" height="8" rx="4" fill="#fff"/>
+<circle cx="61" cy="-3" r="4.5" fill="#fff"/>`,
 
-beanie: `<svg viewBox="0 0 40 30" style="left:1px;top:-11px;width:46px;height:34px">
-<path d="M6 26 C6 12 14 6 20 6 C26 6 34 12 34 26 Z" fill="#3d8bff"/>
-<path d="M4 24 h32 a3 3 0 0 1 0 6 h-32 a3 3 0 0 1 0 -6 z" fill="#ffc928"/>
-<circle cx="20" cy="6" r="4" fill="#ffc928"/>
-</svg>`,
+beanie: `<path d="M6 20 C6 2 18 -7 30 -7 C42 -7 54 2 54 20 Z" fill="#3d8bff"/>
+<path d="M18 2 L15 20 M30 -3 L30 20 M42 2 L45 20" stroke="rgba(255,255,255,0.25)" stroke-width="2.5" stroke-linecap="round"/>
+<rect x="4" y="17" width="52" height="8" rx="4" fill="#ffc928"/>
+<circle cx="30" cy="-7" r="5" fill="#ffc928"/>`,
 
-flower: `<svg viewBox="0 0 40 24" style="left:3px;top:-3px;width:44px;height:26px">
-<g transform="translate(9 9)"><circle cx="0" cy="-5" r="3.5" fill="#ff4f9a"/><circle cx="5" cy="-1" r="3.5" fill="#ff4f9a"/><circle cx="3" cy="5" r="3.5" fill="#ff4f9a"/><circle cx="-3" cy="5" r="3.5" fill="#ff4f9a"/><circle cx="-5" cy="-1" r="3.5" fill="#ff4f9a"/><circle cx="0" cy="0" r="2.5" fill="#ffc928"/></g>
-<g transform="translate(29 8)"><circle cx="0" cy="-4" r="3" fill="#a05cff"/><circle cx="4" cy="-1" r="3" fill="#a05cff"/><circle cx="2.5" cy="4" r="3" fill="#a05cff"/><circle cx="-2.5" cy="4" r="3" fill="#a05cff"/><circle cx="-4" cy="-1" r="3" fill="#a05cff"/><circle cx="0" cy="0" r="2" fill="#ffc928"/></g>
-</svg>`,
+flower: `<path d="M6 19 C18 12 42 12 54 17" stroke="#1fcf7c" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<path d="M22 13 l-3 -3 M38 12 l3 -3" stroke="#1fcf7c" stroke-width="2.5" stroke-linecap="round"/>
+<g transform="translate(14 14)"><circle cx="0" cy="-4" r="3.2" fill="#ff4f9a"/><circle cx="4" cy="-1" r="3.2" fill="#ff4f9a"/><circle cx="2.5" cy="3.5" r="3.2" fill="#ff4f9a"/><circle cx="-2.5" cy="3.5" r="3.2" fill="#ff4f9a"/><circle cx="-4" cy="-1" r="3.2" fill="#ff4f9a"/><circle r="2.2" fill="#ffc928"/></g>
+<g transform="translate(30 10)"><circle cx="0" cy="-4.5" r="3.6" fill="#a05cff"/><circle cx="4.5" cy="-1" r="3.6" fill="#a05cff"/><circle cx="3" cy="4" r="3.6" fill="#a05cff"/><circle cx="-3" cy="4" r="3.6" fill="#a05cff"/><circle cx="-4.5" cy="-1" r="3.6" fill="#a05cff"/><circle r="2.5" fill="#ffc928"/></g>
+<g transform="translate(46 13)"><circle cx="0" cy="-4" r="3.2" fill="#ff4f9a"/><circle cx="4" cy="-1" r="3.2" fill="#ff4f9a"/><circle cx="2.5" cy="3.5" r="3.2" fill="#ff4f9a"/><circle cx="-2.5" cy="3.5" r="3.2" fill="#ff4f9a"/><circle cx="-4" cy="-1" r="3.2" fill="#ff4f9a"/><circle r="2.2" fill="#ffc928"/></g>`,
 
-sunglasses: `<svg viewBox="0 0 40 14" style="left:8px;top:21px;width:40px;height:15px">
-<rect x="1" y="2" width="16" height="10" rx="4" fill="#252525"/>
-<rect x="23" y="2" width="16" height="10" rx="4" fill="#252525"/>
-<path d="M17 6 Q20 4 23 6" stroke="#252525" stroke-width="2" fill="none"/>
-<path d="M4 4 l5 0" stroke="rgba(255,255,255,0.35)" stroke-width="2" stroke-linecap="round"/>
-<path d="M26 4 l5 0" stroke="rgba(255,255,255,0.35)" stroke-width="2" stroke-linecap="round"/>
-</svg>`,
+sunglasses: `<rect x="8" y="26" width="19" height="12" rx="5" fill="#252525"/>
+<rect x="31" y="26" width="19" height="12" rx="5" fill="#252525"/>
+<path d="M27 30 Q29 28 31 30" stroke="#252525" stroke-width="2.5" fill="none"/>
+<path d="M8 30 L3 28 M50 30 L55 28" stroke="#252525" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M12 29 l5 0 M35 29 l5 0" stroke="rgba(255,255,255,0.35)" stroke-width="2" stroke-linecap="round"/>`,
 
-leaf: `<svg viewBox="0 0 30 26" style="left:36px;top:-5px;width:26px;height:22px">
-<path d="M4 22 C4 8 14 2 26 4 C24 16 16 22 4 22 Z" fill="#ff9a1f"/>
-<path d="M5 21 C12 14 18 10 24 6" stroke="#d2501e" stroke-width="1.5" fill="none"/>
-</svg>`,
+leaf: `<g transform="translate(47 0) rotate(-20)"><path d="M0 18 C0 6 8 0 20 1 C19 12 12 18 0 18 Z" fill="#ff9a1f"/><path d="M1 17 C7 11 12 7 18 3" stroke="#d2501e" stroke-width="1.5" fill="none" stroke-linecap="round"/></g>`,
 
-witch: `<svg viewBox="0 0 44 34" style="left:-2px;top:-16px;width:52px;height:40px">
-<path d="M22 2 L30 24 L14 24 Z" fill="#3b2a5e"/>
-<path d="M4 26 h36 a3 3 0 0 1 0 6 h-36 a3 3 0 0 1 0 -6 z" fill="#3b2a5e"/>
-<rect x="14" y="19" width="16" height="4" fill="#ff9a1f"/>
-</svg>`,
+witch: `<path d="M13 16 L30 -24 L47 16 Z" fill="#3b2a5e"/>
+<rect x="14" y="9" width="32" height="5" fill="#ff9a1f"/>
+<rect x="26" y="8" width="8" height="7" rx="1.5" fill="none" stroke="#ffc928" stroke-width="2"/>
+<rect x="-2" y="14" width="64" height="8" rx="4" fill="#3b2a5e"/>`,
 
-party: `<svg viewBox="0 0 30 32" style="left:12px;top:-15px;width:28px;height:30px">
-<path d="M15 2 L26 28 L4 28 Z" fill="#ff4f9a"/>
-<path d="M9 16 L21 16" stroke="#ffc928" stroke-width="3"/>
-<path d="M6 22 L24 22" stroke="#12c4d6" stroke-width="3"/>
-<circle cx="15" cy="3" r="3.5" fill="#ffc928"/>
-</svg>`,
+party: `<g transform="rotate(-10 30 10)"><path d="M30 -20 L44 16 L16 16 Z" fill="#ff4f9a"/>
+<path d="M22 0 L38 0" stroke="#ffc928" stroke-width="3.5"/>
+<path d="M18 9 L42 9" stroke="#12c4d6" stroke-width="3.5"/>
+<circle cx="30" cy="-20" r="4.5" fill="#ffc928"/></g>`,
 
-heart: `<svg viewBox="0 0 20 18" style="left:40px;top:-9px;width:18px;height:16px">
-<path d="M10 17 C2 11 0 7 2 4 C4 1 8 1 10 5 C12 1 16 1 18 4 C20 7 18 11 10 17 Z" fill="#ff4f9a"/>
-</svg>`,
+heart: `<path d="M60 10 C51 4 50 0 52 -3 C54 -6 58 -6 60 -2 C62 -6 66 -6 68 -3 C70 0 69 4 60 10 Z" fill="#ff4f9a"/>`,
 
-clover: `<svg viewBox="0 0 22 22" style="left:40px;top:-9px;width:20px;height:20px">
-<circle cx="7" cy="7" r="5" fill="#1fcf7c"/><circle cx="15" cy="7" r="5" fill="#1fcf7c"/>
-<circle cx="7" cy="15" r="5" fill="#1fcf7c"/><circle cx="15" cy="15" r="5" fill="#1fcf7c"/>
-<path d="M11 12 L13 21" stroke="#15a35f" stroke-width="2"/>
-</svg>`
+clover: `<g transform="translate(60 2)"><circle cx="-4" cy="-4" r="4.2" fill="#1fcf7c"/><circle cx="4" cy="-4" r="4.2" fill="#1fcf7c"/><circle cx="-4" cy="4" r="4.2" fill="#1fcf7c"/><circle cx="4" cy="4" r="4.2" fill="#1fcf7c"/><path d="M1 3 L4 11" stroke="#15a35f" stroke-width="2" stroke-linecap="round"/></g>`
 
 };
+
+function hatSvg(season) {
+
+const shape = hatShapes[season];
+
+if (!shape) return "";
+
+return `<svg viewBox="0 0 76 94" style="left:0;top:0;width:76px;height:94px">${shape}</svg>`;
+
+}
+
+const hats = new Proxy({}, { get: (target, key) => hatSvg(key) });
 
 function renderHat() {
 
@@ -3736,7 +3750,7 @@ if (!box) return;
 
 const season = seasonFor(new Date());
 
-box.innerHTML = hats[season] || "";
+box.innerHTML = hatSvg(season);
 
 }
 
@@ -3754,9 +3768,13 @@ calSelected = null;
 
 renderCalendar();
 
-} else {
+} else if (id === "ideasPanel") {
 
 renderIdeas();
+
+} else {
+
+renderReminderRow();
 
 }
 
