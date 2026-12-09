@@ -477,6 +477,23 @@ color: white;
 box-shadow: 0 6px 18px rgba(255, 110, 60, 0.35);
 }
 
+.streak.risk {
+background: #fff7e0;
+color: #a0600a;
+}
+
+.streak.week-streak {
+margin-top: 8px;
+background: linear-gradient(135deg, #ffd54a, #ffb020);
+color: #5a3a00;
+box-shadow: 0 6px 18px rgba(255, 176, 32, 0.3);
+}
+
+.streak.week-streak .streak-flame {
+filter: none;
+opacity: 1;
+}
+
 .streak.pop {
 animation: streak-pop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
@@ -1206,6 +1223,11 @@ aria-label="Weekly workout progress"
 <span id="streakText">Start a streak today</span>
 </div>
 
+<div id="weekStreak" class="streak week-streak" style="display:none">
+<span class="streak-flame">🏆</span>
+<span id="weekStreakText"></span>
+</div>
+
 </div>
 
 <div id="cards"></div>
@@ -1872,8 +1894,12 @@ if (isWholeWeekComplete()) {
 title.textContent =
 "WEEK COMPLETE 🎉";
 
+const weeks = weeklyStreak();
+
 subtitle.textContent =
-"Holy shit. You actually did everything.";
+weeks >= 2
+? `Holy shit. You actually did everything. That's ${weekStreakLabel(weeks).toLowerCase().replace(/\.$/, "")}.`
+: "Holy shit. You actually did everything.";
 
 } else if (count === goal) {
 
@@ -2689,22 +2715,172 @@ counting back from today (or from yesterday if
 today hasn't happened yet).
 */
 
-function currentStreak() {
+/*
+One rest day in a row is fine. Two misses in a row
+breaks the streak. Rest days don't add to the count.
+Today only counts once something is logged, and never
+counts as a miss until it's over.
+*/
 
-let date = new Date();
+function streakInfo() {
+
+const today = new Date();
+
+const todayDone = logTotal(dayKey(today)) > 0;
+
+let date = shiftDay(today, -1);
+
+let streak = 0;
+let gap = 0;
+let restedYesterday = false;
 
 if (logTotal(dayKey(date)) === 0) {
+
+restedYesterday = true;
+
+gap = 1;
+
 date = shiftDay(date, -1);
+
+if (logTotal(dayKey(date)) === 0) {
+
+/* Two misses: whatever came before is gone */
+
+return { streak: todayDone ? 1 : 0, todayDone, restedYesterday: false, atRisk: false };
+
 }
+
+}
+
+while (true) {
+
+if (logTotal(dayKey(date)) > 0) {
+
+streak++;
+gap = 0;
+
+} else {
+
+gap++;
+
+if (gap >= 2) break;
+
+}
+
+date = shiftDay(date, -1);
+
+/* Stop once we're past everything ever logged */
+
+if (date < earliestLogDate()) break;
+
+}
+
+if (todayDone) streak++;
+
+return {
+streak,
+todayDone,
+restedYesterday,
+atRisk: restedYesterday && !todayDone && streak > 0
+};
+
+}
+
+let earliestCache = null;
+
+function earliestLogDate() {
+
+const keys = Object.keys(workoutLog).sort();
+
+if (keys.length === 0) return new Date();
+
+const parts = keys[0].split("-").map(Number);
+
+return new Date(parts[0], parts[1] - 1, parts[2]);
+
+}
+
+function currentStreak() {
+
+return streakInfo().streak;
+
+}
+
+/* ---------- Weekly streak ---------- */
+
+function mondayOf(date) {
+
+const copy = new Date(date);
+
+const day = copy.getDay();
+
+copy.setDate(copy.getDate() + (day === 0 ? -6 : 1 - day));
+
+copy.setHours(0, 0, 0, 0);
+
+return copy;
+
+}
+
+function weekComplete(monday) {
+
+const categories = Object.keys(goals);
+
+const totals = {};
+
+for (let i = 0; i < 7; i++) {
+
+const entry = workoutLog[dayKey(shiftDay(monday, i))] || {};
+
+Object.keys(entry).forEach(name => {
+totals[name] = (totals[name] || 0) + entry[name];
+});
+
+}
+
+return categories.every(
+category => (totals[category] || 0) >= (Number(goals[category]) || 0)
+);
+
+}
+
+function weeklyStreak() {
+
+let monday = mondayOf(new Date());
 
 let streak = 0;
 
-while (logTotal(dayKey(date)) > 0) {
+/* This week counts only once it's actually complete */
+
+if (!weekComplete(monday)) monday = shiftDay(monday, -7);
+
+const earliest = earliestLogDate();
+
+while (shiftDay(monday, 6) >= earliest && weekComplete(monday)) {
+
 streak++;
-date = shiftDay(date, -1);
+
+monday = shiftDay(monday, -7);
+
 }
 
 return streak;
+
+}
+
+const weekMilestones = {
+2: "2 weeks in a row",
+3: "3 weeks in a row",
+4: "4 weeks in a row. A whole month.",
+6: "6 weeks in a row",
+8: "8 weeks in a row. Two months.",
+10: "10 weeks in a row",
+12: "12 weeks in a row. A full quarter."
+};
+
+function weekStreakLabel(weeks) {
+
+return weekMilestones[weeks] || `${weeks} weeks in a row`;
 
 }
 
@@ -2720,14 +2896,20 @@ const streakMilestones = {
 30: "30 days. Icon behavior."
 };
 
-function streakLabel(streak, todayDone) {
+function streakLabel(info) {
+
+const { streak, todayDone, atRisk } = info;
 
 if (streak === 0) return "Start a streak today";
 
-if (streakMilestones[streak]) return `${streakMilestones[streak]}`;
+if (todayDone && streakMilestones[streak]) return streakMilestones[streak];
+
+if (atRisk) {
+return `${streak} day streak. Rest day used, log today to keep it`;
+}
 
 if (!todayDone) {
-return `${streak} day streak. Keep it alive today`;
+return `${streak} day streak. Keep going, or rest today`;
 }
 
 return `${streak} day streak`;
@@ -2742,14 +2924,22 @@ const text = document.getElementById("streakText");
 
 if (!pill) return;
 
-const streak = currentStreak();
+const info = streakInfo();
 
-const todayDone = logTotal(dayKey(new Date())) > 0;
+text.textContent = streakLabel(info);
 
-text.textContent = streakLabel(streak, todayDone);
+pill.classList.toggle("lit", info.streak > 0);
+pill.classList.toggle("hot", info.streak >= 7);
+pill.classList.toggle("risk", info.atRisk);
 
-pill.classList.toggle("lit", streak > 0);
-pill.classList.toggle("hot", streak >= 7);
+const weeks = weeklyStreak();
+
+const badge = document.getElementById("weekStreak");
+
+badge.style.display = weeks >= 2 ? "flex" : "none";
+
+document.getElementById("weekStreakText").textContent =
+weekStreakLabel(weeks);
 
 }
 
@@ -3418,6 +3608,7 @@ if (condition) all.push({ lead, title, text });
 };
 
 const finished = week.totalLeft === 0;
+const weeks = finished ? weeklyStreak() : 0;
 const behind = week.totalLeft > week.daysAfterToday;
 const onPace = !finished && !behind;
 
@@ -3431,6 +3622,15 @@ add(finished, "Week complete", "Nothing left to do",
 
 add(finished, "Week complete", "You're done. Like, done done.",
 `The whole week is finished. Go lie down somewhere soft.`);
+
+add(finished && weeks >= 2, "Week complete", `${weeks} weeks in a row`,
+`Every goal hit again. ${weeks} full weeks back to back. Who are you?`);
+
+add(finished && weeks >= 2, "Week complete", "Another one for the trophy case",
+`${weekStreakLabel(weeks)}. At this point the streak has a streak.`);
+
+add(finished && weeks >= 4, "Week complete", "A month of full weeks",
+`${weeks} weeks straight. I'd flex but I only have the one dumbbell.`);
 
 add(finished, "Week complete", "Showing off a little",
 `Every goal hit. The group chat should hear about this.`);
