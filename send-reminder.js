@@ -1,9 +1,9 @@
 /*
   Sends the nightly "Did you get your workout in?" notification.
 
-  Runs on GitHub's scheduler (see .github/workflows/reminders.yml).
-  Phones are listed in subscriptions.json. The private key lives
-  in the repo's secrets as VAPID_PRIVATE_KEY.
+  The Google Sheet (google-sheet/Code.gs) kicks this off every
+  evening. Phones come from that sheet; subscriptions.json is an
+  older fallback list. Secrets: VAPID_PRIVATE_KEY, SHEET_URL, SHEET_KEY.
 */
 
 const fs = require("fs");
@@ -13,6 +13,9 @@ const PUBLIC_KEY =
   "BBEej8DFrGEoYr8MJyGbkMDO9qAhjebGqNoW4N6y8eAygWy3ukak9LI-A1o83ORYH002fa63--d38maK6BRhYEk";
 
 const PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY;
+
+const SHEET_URL = (process.env.SHEET_URL || "").trim();
+const SHEET_KEY = (process.env.SHEET_KEY || "").trim();
 
 const APP_URL = "https://kingaswag.github.io/alexas-workout-week/";
 
@@ -120,6 +123,52 @@ function localParts(date) {
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
+/* ---------- Phone list (sheet first, file as fallback) ---------- */
+
+async function loadPhones() {
+  const phones = new Map();
+
+  const add = (entry, source) => {
+    const subscription = entry.subscription || entry;
+    if (subscription && subscription.endpoint && !phones.has(subscription.endpoint)) {
+      phones.set(subscription.endpoint, { subscription, source });
+    }
+  };
+
+  if (SHEET_URL && SHEET_KEY) {
+    try {
+      const res = await fetch(`${SHEET_URL}?action=list&key=${encodeURIComponent(SHEET_KEY)}`);
+      const list = await res.json();
+      if (Array.isArray(list)) {
+        list.forEach(entry => add(entry, "sheet"));
+        console.log(`${list.length} phone(s) from the sheet.`);
+      }
+    } catch (error) {
+      console.log("Couldn't read the sheet:", error.message);
+    }
+  } else {
+    console.log("SHEET_URL / SHEET_KEY not set. Using subscriptions.json only.");
+  }
+
+  try {
+    const list = JSON.parse(fs.readFileSync("subscriptions.json", "utf8"));
+    if (Array.isArray(list)) list.forEach(entry => add(entry, "file"));
+  } catch (error) {}
+
+  return [...phones.values()];
+}
+
+async function tellSheet(body) {
+  if (!SHEET_URL || !SHEET_KEY) return;
+  try {
+    await fetch(SHEET_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(Object.assign({ key: SHEET_KEY }, body))
+    });
+  } catch (error) {}
+}
+
 /* ---------- Main ---------- */
 
 async function main() {
@@ -143,17 +192,10 @@ async function main() {
     await sleep(waitMinutes * 60 * 1000);
   }
 
-  let subscriptions = [];
+  const phones = await loadPhones();
 
-  try {
-    subscriptions = JSON.parse(fs.readFileSync("subscriptions.json", "utf8"));
-  } catch (error) {
-    console.error("Could not read subscriptions.json:", error.message);
-    process.exit(1);
-  }
-
-  if (!Array.isArray(subscriptions) || subscriptions.length === 0) {
-    console.log("No phones in subscriptions.json yet.");
+  if (phones.length === 0) {
+    console.log("No phones registered yet.");
     return;
   }
 
@@ -164,21 +206,27 @@ async function main() {
   console.log(`Sending: "${message.title}" / "${message.body}"`);
 
   let sent = 0;
+  const sentTo = [];
 
-  for (const [index, entry] of subscriptions.entries()) {
-    const subscription = entry.subscription || entry;
-
+  for (const [index, phone] of phones.entries()) {
     try {
-      await webpush.sendNotification(subscription, JSON.stringify(message));
+      await webpush.sendNotification(phone.subscription, JSON.stringify(message));
       sent++;
+      sentTo.push(phone.subscription.endpoint);
       console.log(`Phone ${index + 1}: sent.`);
     } catch (error) {
       const code = error.statusCode || "?";
-      console.log(`Phone ${index + 1}: failed (${code}). ${code === 410 || code === 404 ? "This phone's code is expired, remove it from subscriptions.json." : error.message}`);
+      const gone = code === 410 || code === 404;
+      console.log(`Phone ${index + 1}: failed (${code}). ${gone ? "This phone's code is expired; removing it from the sheet." : error.message}`);
+      if (gone && phone.source === "sheet") {
+        await tellSheet({ action: "remove", endpoint: phone.subscription.endpoint });
+      }
     }
   }
 
-  console.log(`Done. ${sent} of ${subscriptions.length} sent.`);
+  if (sentTo.length) await tellSheet({ action: "sent", endpoints: sentTo });
+
+  console.log(`Done. ${sent} of ${phones.length} sent.`);
 }
 
 main();

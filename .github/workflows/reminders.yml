@@ -1,11 +1,9 @@
 name: Nightly workout reminder
 
+# The Google Sheet (google-sheet/Code.gs) starts this every evening.
+# GitHub's own scheduler ran hours late, so it is not used any more.
+
 on:
-  schedule:
-    # 6pm in Michigan is 22:00 UTC in summer and 23:00 UTC in winter.
-    # The script checks the local hour, so only one of these actually sends.
-    - cron: "0 22 * * *"
-    - cron: "0 23 * * *"
   workflow_dispatch:
     inputs:
       force:
@@ -29,4 +27,6 @@ jobs:
       - run: node send-reminder.js
         env:
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          SHEET_URL: ${{ secrets.SHEET_URL }}
+          SHEET_KEY: ${{ secrets.SHEET_KEY }}
           FORCE_SEND: ${{ github.event_name == 'workflow_dispatch' && inputs.force && 'true' || 'false' }}

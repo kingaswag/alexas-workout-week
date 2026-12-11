@@ -1668,7 +1668,7 @@ aria-label="Weekly workout progress"
 <div class="editor-title">One more step</div>
 
 <div class="editor-hint">
-Notifications are allowed on this phone. To start getting them, this phone's code has to be added to the app's reminder list on GitHub (once per phone).
+Notifications are allowed, but this phone couldn't reach the sign-up sheet. You can finish by hand: add this phone's code to the app's reminder list on GitHub (once per phone).
 </div>
 
 <ol class="steps">
@@ -3506,7 +3506,7 @@ const backupKeys = [
 "workoutGoals", "workoutCounts", "workoutWeek", "workoutHistory",
 "workoutLog", "workoutIdeas", "ideaLog", "restDays",
 "buddyIntro", "buddyTucked", "doneGreetStamp", "doneGreetLast",
-"reviewedWeek", "reminders", "reminderRegistered"
+"reviewedWeek", "reminders", "reminderRegistered", "reminderSynced"
 ];
 
 async function saveBackup() {
@@ -5265,8 +5265,79 @@ recommendation.lead
 
 /* ---------- Nightly reminders (push notifications) ---------- */
 
+/* The Google Sheet that phones register with. Empty = manual code paste. */
+let SHEET_URL = "";
+
 const VAPID_PUBLIC_KEY =
 "BBEej8DFrGEoYr8MJyGbkMDO9qAhjebGqNoW4N6y8eAygWy3ukak9LI-A1o83ORYH002fa63--d38maK6BRhYEk";
+
+async function registerWithSheet(subscription) {
+
+if (!SHEET_URL) return false;
+
+try {
+
+const res = await fetch(SHEET_URL, {
+method: "POST",
+headers: { "Content-Type": "text/plain;charset=utf-8" },
+body: JSON.stringify({ action: "subscribe", subscription })
+});
+
+const data = await res.json();
+
+return !!(data && data.ok);
+
+} catch (error) {
+
+return false;
+
+}
+
+}
+
+function unregisterWithSheet(endpoint) {
+
+if (!SHEET_URL || !endpoint) return;
+
+try {
+
+fetch(SHEET_URL, {
+method: "POST",
+headers: { "Content-Type": "text/plain;charset=utf-8" },
+body: JSON.stringify({ action: "unsubscribe", endpoint }),
+keepalive: true
+}).catch(() => {});
+
+} catch (error) {}
+
+}
+
+/* Phones that turned reminders on before the sheet existed: sign them up quietly */
+
+async function syncReminderWithSheet() {
+
+if (!SHEET_URL) return;
+if (reminderState() !== "on") return;
+if (localStorage.getItem("reminderSynced") === "yes") return;
+
+const raw = localStorage.getItem("reminderSubscription");
+
+if (!raw) return;
+
+try {
+
+if (await registerWithSheet(JSON.parse(raw))) {
+
+localStorage.setItem("reminderSynced", "yes");
+localStorage.setItem("reminderRegistered", "yes");
+
+renderReminderRow();
+
+}
+
+} catch (error) {}
+
+}
 
 function pushSupported() {
 
@@ -5442,9 +5513,30 @@ localStorage.setItem(
 JSON.stringify(subscription.toJSON())
 );
 
+const registered =
+await registerWithSheet(subscription.toJSON());
+
+if (registered) {
+
+localStorage.setItem("reminderRegistered", "yes");
+localStorage.setItem("reminderSynced", "yes");
+
+renderReminderRow();
+
+showBuddyBubble(
+"Reminders on",
+"I'll check in between 6 and 7 every evening. Different message every time.",
+"Done",
+[{ label: "Okay", primary: true, onClick: closeBuddyBubble }]
+);
+
+} else {
+
 renderReminderRow();
 
 openReminderSheet();
+
+}
 
 } catch (error) {
 
@@ -5455,6 +5547,14 @@ alert("Couldn't turn on reminders: " + error.message);
 }
 
 async function disableReminders() {
+
+try {
+
+const raw = localStorage.getItem("reminderSubscription");
+
+if (raw) unregisterWithSheet(JSON.parse(raw).endpoint);
+
+} catch (error) {}
 
 try {
 
@@ -5476,10 +5576,9 @@ localStorage.setItem("reminders", "off");
 
 localStorage.removeItem("reminderSubscription");
 localStorage.removeItem("reminderRegistered");
+localStorage.removeItem("reminderSynced");
 
 renderReminderRow();
-
-alert("Reminders are off on this phone. You can also delete this phone's code from subscriptions.json on GitHub, but it's not required.");
 
 }
 
@@ -5573,6 +5672,8 @@ applyTuck(false);
 updateSideMode(false);
 
 renderReminderRow();
+
+syncReminderWithSheet();
 
 if (!localStorage.getItem("buddyIntro") && !buddyTucked) {
 
